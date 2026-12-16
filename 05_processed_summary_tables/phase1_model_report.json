@@ -1,0 +1,15 @@
+{
+  "interventions": {
+    "t1": "2022-12",
+    "t2": "2024-04"
+  },
+  "n_works_analyzed": 76949,
+  "outputs": {
+    "its_per_group_rows": 378,
+    "its_multigroup_rows": 378,
+    "event_study_rows": 360,
+    "h2_odds_ratios_rows": 108,
+    "h2_logit_rows": 40,
+    "h3_pilot_rows": 36
+  }
+}

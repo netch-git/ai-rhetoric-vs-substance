@@ -1,0 +1,112 @@
+# ==============================================================================
+# Phase 1 Lexical, Stylistic & Template Dictionaries (Externalized Regex Rules)
+# ==============================================================================
+# Literature Verification Policy:
+#   Every methodological anchor cited below has been verified directly against
+#   its primary DOI or arXiv record (see `manuscript/references.bib`).
+#
+# Usage:
+#   All patterns are compiled case-insensitively (`re.IGNORECASE`) in
+#   `src/02_extract_features.py` to compute both document-level flags and
+#   monthly Excess Ratio relative to the 2021-2022 pre-ChatGPT baseline.
+
+metadata:
+  version: "1.0.0"
+  baseline_period: "2021-01 to 2022-12"
+  audited_anchors:
+    kobak_2025: "DOI: 10.1126/sciadv.adt3813 (Science Advances, 11(27), eadt3813)"
+    liang_2024: "arXiv:2403.07183 (ICML 2024, PMLR Vol. 235)"
+    liang_2025: "DOI: 10.1038/s41562-025-02273-8 (Nature Human Behaviour, 9(12), 2599-2609)"
+    geng_trotta_2024: "arXiv:2404.08627"
+    geng_trotta_2025: "arXiv:2502.09606"
+    yakura_2024_2026: "arXiv:2409.01754"
+    cokyasar_2026: "arXiv:2611.11174"
+    sebo_2026: "DOI: 10.5195/jmla.2026.2266 (JMLA, 114(3), 222-237)"
+
+# ------------------------------------------------------------------------------
+# 1. Gen-1 Focal AI Markers (High-salience excess vocabulary; H1 peak & evasion)
+# Ref: Kobak et al. (2025), Liang et al. (2024), Geng & Trotta (2025), Yakura et al. (2024/2026)
+# ------------------------------------------------------------------------------
+focal_ai_markers:
+  delve: '\bdelv(?:e|es|ed|ing)\b'
+  underscore: '\bunderscor(?:e|es|ed|ing)\b'
+  meticulous: '\bmeticulous(?:ly)?\b'
+  intricate: '\bintricat(?:e|ely)\b|\bintricac(?:y|ies)\b'
+  pivotal: '\bpivotal(?:ly)?\b'
+  tapestry: '\btapestr(?:y|ies)\b'
+  realm: '\brealms?\b'
+  testament: '\btestaments?\b'
+  showcase: '\bshowcas(?:e|es|ed|ing)\b'
+  commendable: '\bcommendabl(?:e|y)\b'
+  crucial: '\bcrucial(?:ly)?\b'
+  boast: '\bboast(?:s|ed|ing)?\b'
+
+# ------------------------------------------------------------------------------
+# 2. Gen-2 / Camouflage AI Markers (Sustained or replacement abstract terms; H1)
+# Ref: Kobak et al. (2025), Geng & Trotta (2024, 2025); Manuscript Section 2.2
+# ------------------------------------------------------------------------------
+secondary_ai_markers:
+  foster: '\bfoster(?:s|ed|ing)?\b'
+  nuanced: '\bnuanc(?:e|es|ed)\b'
+  multifaceted: '\bmulti[\-\s]?faceted\b'
+  illuminating: '\billuminat(?:e|es|ed|ing)\b'
+  imperative: '\bimperatives?\b'
+  landscape: '\blandscapes?\b'
+  interplay: '\binterplays?\b'
+  additionally: '\badditionally\b'
+  significant: '\bsignificant(?:ly)?\b'
+  effectively: '\beffectively\b'
+  comprehensive: '\bcomprehensive(?:ly)?\b'
+  robust: '\brobust(?:ly|ness)?\b'
+
+# ------------------------------------------------------------------------------
+# 3. Syntactic Copula Control Markers (Expected to DROP >10% even during evasion)
+# Ref: Geng & Trotta (2024, arXiv:2404.08627; 2025, arXiv:2502.09606)
+# ------------------------------------------------------------------------------
+copula_control_markers:
+  is: '\bis\b'
+  are: '\bare\b'
+
+# ------------------------------------------------------------------------------
+# 4. Social Science Statistical Template Markers (H2: Standardized quantitative pipelines)
+# Ref: Manuscript Section 2.2 (SEM / PLS-SEM / mediation-moderation templates)
+# ------------------------------------------------------------------------------
+stat_template_markers:
+  structural_equation_modeling: '\bstructural\s+equation\s+model(?:l)?ing\b'
+  pls_sem: '\bpls[\-\s]sem\b|\bpartial\s+least\s+squares\s+structural\s+equation\b'
+  smartpls: '\bsmart[\-\s]?pls\b'
+  amos: '\b(?:ibm\s+spss\s+)?amos\b'
+  mediating_role: '\bmediating\s+role\b'
+  mediation_effect: '\bmediation\s+(?:effect|effects|analysis|model)\b'
+  moderating_role: '\bmoderating\s+role\b'
+  moderated_mediation: '\bmoderated\s+mediation\b'
+  moderation_effect: '\bmoderation\s+(?:effect|effects|analysis)\b'
+  bootstrapping: '\bbootstrap(?:ping|ped)?\b'
+  fsqca: '\bfs[\-\s]?qca\b|\bfuzzy[\-\s]?set\s+qualitative\s+comparative\s+analysis\b'
+  process_macro: '\bprocess\s+macro\b|\bhayes.{0,20}\bprocess\b'
+  confirmatory_factor_analysis: '\bconfirmatory\s+factor\s+analysis\b|\bcfa\b'
+
+# ------------------------------------------------------------------------------
+# 5. Cliche Implication / Conclusion Markers (H2: Boilerplate summary phrases)
+# Ref: Manuscript Section 2.2 (standardized abstract conclusion formulas)
+# ------------------------------------------------------------------------------
+cliche_implication_markers:
+  theoretical_and_practical_implications: '\btheoretical\s+and\s+practical\s+implications?\b'
+  managerial_implications: '\bmanagerial\s+implications?\b'
+  practical_implications: '\bpractical\s+implications?\b'
+  bridges_the_gap: '\bbridg(?:e|es|ed|ing)\s+(?:the|this)\s+(?:research\s+|literature\s+|knowledge\s+)?gap\b'
+  sheds_new_light_on: '\bshed(?:s|ding)?\s+(?:new\s+|fresh\s+)?light\s+on\b'
+  valuable_insights: '\bvaluable\s+insights?\b'
+  actionable_insights: '\bactionable\s+insights?\b'
+  pave_the_way: '\bpav(?:e|es|ed|ing)\s+the\s+way\b'
+
+# ------------------------------------------------------------------------------
+# 6. Structural Feature Patterns (Titles & Word Length)
+# Ref: Cokyasar (2026, arXiv:2611.11174), Sebo et al. (2026, DOI: 10.5195/jmla.2026.2266)
+# ------------------------------------------------------------------------------
+structural_patterns:
+  # Two-part title delimited by colon, em-dash, en-dash, or spaced hyphen
+  two_part_title: '[:\u2014\u2013]|\s-\s'
+  # Tokenization pattern for word-level lexical statistics
+  word_token: '[A-Za-z]+(?:-[A-Za-z]+)*'
+  long_word_min_chars: 9
