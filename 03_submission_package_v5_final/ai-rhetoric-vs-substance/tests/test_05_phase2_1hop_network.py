@@ -55,6 +55,9 @@ class TestPhase2Network(unittest.TestCase):
                             "is_preprint": is_pp,
                             "cohort_cand": label,
                             "is_high_slop": is_hi,
+                            "is_oa": int((i + is_hi) % 2 == 0),
+                            "ref_count": int(20 + 30 * is_hi + i),
+                            "rhetoric_z": float(1.5 if is_hi else -0.8) + 0.1 * i,
                             "title": "A Systematic Review of AI" if (i == 0 and is_hi == 1) else f"Empirical Study {i}",
                             "abstract_text": f"Machine learning empirical models {grp} study {i} citation network {is_hi}.",
                             "primary_topic_id": f"T_{grp}",
@@ -133,6 +136,9 @@ class TestPhase2Network(unittest.TestCase):
         self.assertIn("High-Rhetoric", set(t4["cohort_label"]))
         self.assertFalse(t5_hc3.empty)
         self.assertFalse(t5_cluster.empty)
+        self.assertIn("is_oa", set(t5_hc3["term"]))
+        self.assertIn("log_ref_count", set(t5_hc3["term"]))
+        self.assertIn("rhetoric_z", set(t5_hc3["term"]))
 
         with tempfile.TemporaryDirectory() as tmpdir:
             kinetics = pd.DataFrame([

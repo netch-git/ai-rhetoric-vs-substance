@@ -343,6 +343,34 @@ def fetch_1hop_and_careers(
                 cursor = str(nxt)
             _write_parquet(pd.DataFrame(rows) if rows else pd.DataFrame(columns=["work_id"]), out_p)
 
+        # Part 3: Fetch open_access status & exact title for the 1,000 focal works
+        oa_cache = phase2_dir / "focal_1000_oa_meta_v2.parquet"
+        if not oa_cache.exists():
+            oa_batches = [focal_work_ids[i : i + 50] for i in range(0, len(focal_work_ids), 50)]
+            oa_rows = []
+            for b_ids in oa_batches:
+                data = oa_get(
+                    client,
+                    {
+                        "filter": f"openalex_id:{'|'.join(b_ids)}",
+                        "select": "id,title,open_access,primary_location",
+                    },
+                )
+                for w in data.get("results") or []:
+                    oa = w.get("open_access") or {}
+                    loc = w.get("primary_location") or {}
+                    src = loc.get("source") or {}
+                    oa_rows.append(
+                        {
+                            "work_id": str(w.get("id") or ""),
+                            "api_title": str(w.get("title") or ""),
+                            "is_oa": int(bool(oa.get("is_oa"))),
+                            "oa_status": str(oa.get("oa_status") or "closed"),
+                            "source_id": str(src.get("id") or "unknown"),
+                        }
+                    )
+            _write_parquet(pd.DataFrame(oa_rows), oa_cache)
+
     logger.info("Phase 2 fetch complete (calls=%d, est=$%.4f).", state["calls"], state["calls"] * cost_per_call)
 
 
@@ -514,9 +542,17 @@ def fit_phase2_models(
     df["log_clique"] = np.log1p(df["clique_cites"])
     df["log_external"] = np.log1p(df["external_cites"])
 
-    titles_s = df["title"].fillna("") if "title" in df.columns else pd.Series("", index=df.index)
+    # Prefer API-verified title when available (consistent with N=814 non-review sample)
+    if "api_title" in df.columns:
+        titles_s = df["api_title"].fillna(df["title"].fillna("") if "title" in df.columns else "")
+    else:
+        titles_s = df["title"].fillna("") if "title" in df.columns else pd.Series("", index=df.index)
     abs_s = df["abstract_text"].fillna("") if "abstract_text" in df.columns else pd.Series("", index=df.index)
     df["is_review_like"] = [bool(REVIEW_PATTERN.search(f"{t} {a}")) for t, a in zip(titles_s, abs_s)]
+
+    # Open-access status and log reference count controls
+    df["is_oa"] = df["is_oa"].fillna(0).astype(int) if "is_oa" in df.columns else 0
+    df["log_ref_count"] = np.log1p(df["ref_count"].fillna(0)) if "ref_count" in df.columns else 0.0
 
     table4 = (
         df.groupby(["group_name", "cohort_cand"], as_index=False)[
@@ -526,8 +562,11 @@ def fit_phase2_models(
     )
     table4["cohort_label"] = table4["cohort_cand"].map({"control": "Control", "high_slop": "High-Rhetoric"})
 
-    rhs = "is_high_slop * author_closure + mean_cos_sim + log_career_pubs + C(group_name) + C(year_quarter) + preprint_int"
-    key_terms = ["is_high_slop", "author_closure", "is_high_slop:author_closure", "mean_cos_sim"]
+    rhs = (
+        "is_high_slop * author_closure + is_oa + log_ref_count "
+        "+ mean_cos_sim + log_career_pubs + C(group_name) + C(year_quarter) + preprint_int"
+    )
+    key_terms = ["is_high_slop", "author_closure", "is_high_slop:author_closure", "is_oa", "log_ref_count", "mean_cos_sim"]
 
     def _fit_suite(se_mode: str) -> pd.DataFrame:
         rows = []
@@ -561,6 +600,33 @@ def fit_phase2_models(
                             "clique_p": float(mc.pvalues[term]),
                             "external_coef": float(me.params[term]),
                             "external_p": float(me.pvalues[term]),
+                        }
+                    )
+
+        sub_nr = df[~df["is_review_like"]]
+        if len(sub_nr) >= 10 and "rhetoric_z" in sub_nr.columns and sub_nr["rhetoric_z"].notna().all():
+            fit_kw_nr: Dict[str, Any] = (
+                {"cov_type": "cluster", "cov_kwds": {"groups": sub_nr["pair_id"]}}
+                if (se_mode == "pair_cluster" and "pair_id" in sub_nr.columns)
+                else {"cov_type": "HC3"}
+            )
+            rhs_pure = (
+                "rhetoric_z * author_closure + is_oa + log_ref_count "
+                "+ mean_cos_sim + log_career_pubs + C(group_name) + C(year_quarter) + preprint_int"
+            )
+            mc_p = smf.glm(f"clique_cites ~ {rhs_pure}", data=sub_nr, family=sm.families.Poisson()).fit(**fit_kw_nr)
+            me_p = smf.glm(f"external_cites ~ {rhs_pure}", data=sub_nr, family=sm.families.Poisson()).fit(**fit_kw_nr)
+            for term in ["rhetoric_z", "rhetoric_z:author_closure"]:
+                if term in mc_p.params and term in me_p.params:
+                    rows.append(
+                        {
+                            "specification": f"PPML Counts, Excl. Reviews Continuous (N={len(sub_nr)})",
+                            "se_type": se_mode,
+                            "term": term,
+                            "clique_coef": float(mc_p.params[term]),
+                            "clique_p": float(mc_p.pvalues[term]),
+                            "external_coef": float(me_p.params[term]),
+                            "external_p": float(me_p.pvalues[term]),
                         }
                     )
         return pd.DataFrame(rows)
@@ -719,6 +785,9 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     if "models" in steps:
         cohort_df = _read_parquet(p2 / "focal_cohort_1000.parquet")
+        oa_p = p2 / "focal_1000_oa_meta_v2.parquet"
+        if oa_p.exists():
+            cohort_df = cohort_df.merge(_read_parquet(oa_p), on="work_id", how="left")
         edges_df = _read_parquet(p2 / "complete_1hop_edges.parquet")
         author_meta_df = _read_parquet(p2 / "focal_author_closure.parquet")
         t4, t5_hc3, t5_cl = fit_phase2_models(cohort_df, edges_df, author_meta_df)
