@@ -2,7 +2,7 @@
 
 **Date:** December 16, 2026
 **To:** Editor-in-Chief, *Scientometrics*
-**From:** Koichi Yamane, Independent Researcher, Japan ({{AUTHOR_EMAIL}})
+**From:** Koichi Yamane, Independent Researcher, Japan (ky.netch@gmail.com)
 **Subject:** Manuscript Submission — *Generative AI Writing Style and Citation Dynamics Across Computer Science and the Social Sciences*
 
 Dear Editor-in-Chief,
@@ -19,7 +19,7 @@ The results demonstrate clear cross-disciplinary diffusion and evasion lags alon
 - **Originality & Exclusivity:** This manuscript is original, has not been published previously, and is not under consideration by any other journal.
 - **Preprint Disclosure:** A preprint version of this manuscript has been posted at {{PREPRINT_DOI}} in accordance with Springer Nature's preprint sharing policy.
 - **Publication Model:** I request publication under the **Subscription (traditional publishing / $0 APC)** model.
-- **Open Science & Reproducibility:** All data derive from OpenAlex (CC0), and complete Python replication scripts, YAML lexicon configurations, and unit tests are openly archived at {{REPO_URL}}.
+- **Open Science & Reproducibility:** All data derive from OpenAlex (CC0), and complete Python replication scripts, YAML lexicon configurations, and unit tests are openly archived at https://github.com/netch-git/ai-rhetoric-vs-substance.
 - **AI Use Transparency:** All research design, statistical verification, and primary-source reference verification were conducted by the author; LLM tools (Google Gemini) were used for Python pipeline scaffolding and English language editing, as disclosed in the manuscript's Declarations section.
 
 Thank you for your time and consideration. I look forward to your editorial response.
@@ -28,5 +28,5 @@ Sincerely,
 
 **Koichi Yamane**
 Independent Researcher, Japan
-Email: {{AUTHOR_EMAIL}}
-ORCID: {{AUTHOR_ORCID}}
+Email: ky.netch@gmail.com
+ORCID: https://orcid.org/0009-0007-8227-5727

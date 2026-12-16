@@ -6,6 +6,7 @@ authors:
   - family-names: "Yamane"
     given-names: "Koichi"
     affiliation: "Independent Researcher, Japan"
+    orcid: "https://orcid.org/0009-0007-8227-5727"
 license: MIT
 version: "1.0.0"
 date-released: "2026-12-16"
@@ -15,3 +16,4 @@ keywords:
   - citation networks
   - interrupted time series
   - openalex
+repository-code: "https://github.com/netch-git/ai-rhetoric-vs-substance"
