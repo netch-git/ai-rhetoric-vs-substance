@@ -1,0 +1,300 @@
+\documentclass[sn-apa]{sn-jnl}
+
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\begin{document}
+
+\title[Generative AI Writing Style and Citation Dynamics]{Generative AI Writing Style and Citation Dynamics Across Computer Science and the Social Sciences}
+
+\author*[1]{\fnm{Koichi} \sur{Yamane}}\email{ky.netch@gmail.com}
+% ORCID: https://orcid.org/0009-0007-8227-5727
+
+\affil*[1]{\orgname{Independent Researcher}, \orgaddress{\country{Japan}}}
+
+\abstract{Generative artificial intelligence has altered academic prose, yet its disciplinary diffusion lags and citation consequences remain poorly separated. Analyzing 76,949 English OpenAlex works across Computer Science, Business and Marketing, and Sociology (2021 to 2026), this study estimates interrupted time series models using exogenous dates (December 2022 and April 2024) to avoid timing bias. First-generation lexical markers surged fastest in Computer Science ($+1.05$ percentage points monthly) and Business ($+1.01$) before reversing after April 2024 ($-1.69$ vs.\ $-0.86$ in Sociology, $p < 0.0001$), an ordering preserved in peer-reviewed journals. Simple copula density (\textit{is} and \textit{are}) fell $23.9\%$ to $36.8\%$ across all fields without rebounding, indicating lexical concealment rather than abandoning language models. Statistical templates co-occurred at elevated odds with boilerplate implications in Business and post-2022 Sociology. Across a complete incoming citation network (13,314 edges) and co-authorship histories (83,860 works) for 1,000 matched articles, High-Rhetoric papers averaged nearly twice as many citations as controls conditional on receiving citations (17.32 vs.\ 9.31), with external citers generating $90.0\%$ of the gain (14.64 vs.\ 7.43, $p < 0.0001$) and no positive closure interaction. In pair-clustered Poisson pseudo-maximum likelihood models excluding 179 reviews ($N = 821$), pure surface rhetoric retained an external premium ($+20.9\%$ per standard deviation, $p = 0.0235$; $+53.8\%$ binary, $p = 0.0312$) controlling for reference count, open access, and generative-AI topic, with no clique effect ($p = 0.9879$).
+}
+
+\keywords{Scientometrics; Large language models; Citation networks; Interrupted time series; Academic writing}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+The release of ChatGPT in late 2022 lowered the marginal cost of drafting fluent English prose across the sciences. For non-native English speakers, language models offer editing support that can narrow long-standing linguistic barriers \citep{kusumegi2025scientific}. That fluency, however, weakens prose quality as a signal of research effort. Whereas pre-2023 paper mills betrayed themselves through awkward synonym substitutions known as tortured phrases \citep{cabanac2021tortured}, LLM-assisted drafts combine grammatical polish with low lexical entropy, padded bibliographies, or fabricated references \citep{lin2025stop,zhao2026hallucinations,sakai2026hallucitation,topaz2026fabricated}.
+
+Large-scale corpus studies have documented the initial wave of lexical change. \citet{kobak2025delving} adapted the excess-mortality framework from epidemiology to show that style words such as \texttt{delve}, \texttt{underscore}, and \texttt{showcase} surged in PubMed abstracts during 2023 and 2024. \citet{liang2024monitoring} and \citet{liang2025quantifying} estimated population-level LLM modification rates across conference peer reviews and over one million manuscripts, reporting the fastest uptake in Computer Science and higher modification rates among prolific preprint authors. Across 7.3 million full-text articles from four major publishers, \citet{siler2026diffusion} documented stark institutional stratification, while \citet{cokyasar2026engineering} and \citet{sebo2026titles} showed that two-part titles separated by colons increased sharply alongside longer words and low rates of voluntary AI disclosure.
+
+Static keyword tracking quickly lost diagnostic power. \citet{geng2025coevolution} and \citet{yakura2024spoken} demonstrated that once \texttt{delve} became publicly stigmatized in spring 2024, authors removed it from manuscripts and spoken talks. Less salient syntactic changes, such as the drop in simple copulas (\texttt{is} and \texttt{are}) documented by \citet{geng2024chatgpt}, persisted unabated. Two empirical questions follow. First, do non-computational social sciences display measurable publication-based lags relative to Computer Science in adopting and concealing AI writing habits, and does LLM use coincide with standardized quantitative templates such as partial least squares structural equation modeling (PLS-SEM) in management research? Second, once superficially polished, low-entropy manuscripts enter the literature, how do they accumulate citations?
+
+One plausible hypothesis links formulaic AI manuscripts to closed citation rings. Network studies have documented anomalous citation groups and donor-recipient stacking that inflate short-term indicators inside the two-year impact factor window \citep{heneberg2016excessive,kojaku2021detecting,besancon2024sneaked}. If generative AI removes the labor bottleneck required to produce citable texts, high-rhetoric manuscripts might accumulate early citations mainly inside tight mentor-mentee, co-author, or institutional cliques. An alternative mechanism is external attention capture: because LLM-assisted titles, keyword-dense abstracts, and expanded bibliographies align tightly with standard search queries, these manuscripts may attract citations primarily from outside the authors' immediate social circles.
+
+Testing these competing accounts requires avoiding two methodological pitfalls. First, \citet{renault2026spurious} showed that defining an author's LLM adoption date from their first detected AI-styled paper introduces outcome-triggered treatment timing bias, producing artificial productivity spikes even under null simulations. The time-series models below therefore use strictly exogenous calendar intervention dates. Second, random monthly sampling of bibliographic databases creates severe subgraph sparsity: when a field is sampled at rate $p$, the probability that both a citing paper and its target enter the sample scales as $p^2$. To overcome this sparsity trap, this study pairs a 76,949-article cross-disciplinary panel (Phase 1) with a complete 1-hop incoming citation graph and untruncated 2015--2026 author career co-authorship histories for 1,000 matched articles (Phase 2).
+
+Three explicit hypotheses guide the empirical design:
+\begin{itemize}
+  \item \textbf{H1 (Cross-Disciplinary Diffusion and Concealment Lag)}: Following the December 2022 release of ChatGPT ($T_1$) and the April 2024 stigmatization of salient lexical markers ($T_2$), Computer Science exhibits steeper initial adoption and faster post-2024 lexical concealment than Business and Marketing and Sociology, whereas syntactic copula reduction (\texttt{is}/\texttt{are} per 100 words) persists across all three disciplines.
+  \item \textbf{H2 (Methodological Template Reinforcement)}: Surface AI writing markers and two-part colon titles co-occur at elevated odds with standardized quantitative pipeline templates paired with boilerplate implication statements in Business and Marketing and post-ChatGPT Sociology.
+  \item \textbf{H3 (External Attention Capture vs.\ Closed Citation Cliques)}: Conditional on entering the citation graph, high-rhetoric manuscripts accumulate excess early citations primarily from external non-clique citers rather than through closed co-author, mentor-mentee, or institutional networks, with no positive interaction between rhetoric and author career network closure.
+\end{itemize}
+
+\section{Data and methods}\label{sec:methods}
+
+\subsection{Corpus design and OpenAlex 2026 collection}\label{subsec:corpus}
+
+All bibliographic records were extracted from the OpenAlex REST API on December 16, 2026, using the 2026 authenticated endpoint (\texttt{filter=} and \texttt{select=} queries only, avoiding full-text \texttt{search=} endpoints). English-language journal articles and preprints with non-empty abstracts published between January 2021 and December 2026 were sampled across three disciplinary groups defined by OpenAlex \texttt{primary\_topic.subfield.id}:
+
+\begin{enumerate}
+  \item \textbf{CS\_Core}: Artificial Intelligence (\texttt{subfields/1702}) and Software (\texttt{subfields/1712}).
+  \item \textbf{Biz\_Mkt}: Strategy and Management (\texttt{subfields/1408}), Marketing (\texttt{subfields/1406}), and Organizational Behavior and Human Resource Management (\texttt{subfields/1407}).
+  \item \textbf{Sociology}: Sociology and Political Science (\texttt{subfields/3312}).
+\end{enumerate}
+
+For each of the 72 months in 2021--2026 and each group, a reproducible stratified random sample of 500 works (\texttt{sample=500, seed=42}) was collected, yielding 216 monthly Parquet partitions and 108,000 raw records (36,000 per group). Abstract text was reconstructed locally from \texttt{abstract\_inverted\_index}. To remove editorials, front matter, and brief commentaries, a local reference-count filter required \texttt{len(referenced\_works) > 5} and non-empty abstract text. After deduplication, the analytic Phase 1 sample contains $N = 76,949$ works: 29,301 in \texttt{CS\_Core}, 24,330 in \texttt{Biz\_Mkt}, and 23,318 in \texttt{Sociology}. Preprints (identified by \texttt{type == 'preprint'} or repository source type) accounted for 30.21\% of raw \texttt{CS\_Core} records, 8.31\% of \texttt{Sociology} records, and 4.94\% of \texttt{Biz\_Mkt} records. Because OpenAlex records publication dates rather than manuscript submission dates, observed cross-disciplinary diffusion lags reflect a combination of author behavioral adoption and editorial peer-review pipeline duration; late-2026 months (including partial-month coverage through December 16, 2026) may also reflect minor publisher indexing lags.
+
+\subsection{Lexical, syntactic, and template features}\label{subsec:features}
+
+All pattern dictionaries were externalized in YAML configuration files (\texttt{config/lexicons.yaml}) and evaluated locally using case-insensitive regular expressions. Five feature families were computed per document:
+
+\begin{itemize}
+  \item \textbf{First-generation focal AI markers}: 12 high-salience excess style words anchored in \citet{kobak2025delving}, \citet{liang2024monitoring}, \citet{geng2025coevolution}, and \citet{yakura2024spoken}, covering inflections of \texttt{delve}, \texttt{underscore}, \texttt{meticulous}, \texttt{intricate}, \texttt{pivotal}, \texttt{tapestry}, \texttt{realm}, \texttt{testament}, \texttt{showcase}, \texttt{commendable}, \texttt{crucial}, and \texttt{boast}.
+  \item \textbf{Second-generation style markers}: 12 broader abstract verbs, adjectives, and adverbs (\texttt{foster}, \texttt{nuanced}, \texttt{multifaceted}, \texttt{illuminating}, \texttt{imperative}, \texttt{landscape}, \texttt{interplay}, \texttt{additionally}, \texttt{significant}, \texttt{effectively}, \texttt{comprehensive}, and \texttt{robust}).
+  \item \textbf{Syntactic copula control}: frequency of \texttt{is} and \texttt{are} normalized per 100 abstract words, tracking the copula drop reported by \citet{geng2024chatgpt}.
+  \item \textbf{Social science statistical templates and boilerplate conclusions}: 13 quantitative pipeline patterns (\texttt{structural equation modeling}, \texttt{PLS-SEM}, \texttt{SmartPLS}, \texttt{AMOS}, \texttt{mediating role}, \texttt{mediation effect}, \texttt{moderating role}, \texttt{moderated mediation}, \texttt{moderation effect}, \texttt{bootstrapping}, \texttt{fsQCA}, \texttt{PROCESS macro}, and \texttt{confirmatory factor analysis}) and 8 boilerplate conclusion phrases (e.g., \texttt{theoretical and practical implications}, \texttt{managerial implications}, \texttt{bridges the gap}, and \texttt{sheds new light on}).
+  \item \textbf{Structural measures}: binary indicator for two-part titles containing a colon or dash \citep{cokyasar2026engineering,sebo2026titles}, share of long words ($\ge 9$ characters), Shannon lexical entropy $H = -\sum_i p_i \log_2 p_i$ over lowercased abstract tokens \citep{lin2025stop}, reference count, and author count. A 0--5 composite marker count (\texttt{ai\_style\_template\_score}) summing focal AI, secondary AI, colon title, statistical template, and cliché indicators was used for Phase 1 reference-volume stratification.
+\end{itemize}
+
+\subsection{Multi-group interrupted time series and co-occurrence models}\label{subsec:its}
+
+To avoid outcome-triggered treatment timing bias \citep{renault2026spurious}, two exogenous calendar intervention dates are fixed across all groups: $T_1 = \text{2022-12}$ (ChatGPT public release) and $T_2 = \text{2024-04}$ (public visibility and onset of marker evasion documented by \citet{geng2025coevolution}). For each monthly outcome $y_t$ in each group (modeled in percentage points on a 0--100 scale for binary shares and per 100 abstract words for \texttt{is}/\texttt{are}), the segmented linear model is:
+\begin{equation}
+  y_t = \beta_0 + \beta_1 t + \beta_2 D_{1,t} + \beta_3 (t - t_1)_+ + \beta_4 D_{2,t} + \beta_5 (t - t_2)_+ + \varepsilon_t,
+\end{equation}
+where $t \in \{0,\dots,71\}$ indexes months from January 2021, $D_{1,t}$ and $D_{2,t}$ are step indicators for $t \ge t_1$ and $t \ge t_2$, and $(t - t_k)_+ = \max(0, t - t_k)$ measures post-intervention slope changes. Standard errors use Newey-West heteroskedasticity- and autocorrelation-consistent (HAC) covariance matrices (\texttt{maxlags=3}). As a sensitivity check for late-2026 indexing lags, all models were re-estimated excluding partial December 2026 ($T = 71$ months, January 2021--November 2026). Hypothesis 2 is evaluated via $2 \times 2$ Haldane-Anscombe corrected odds ratios with Fisher's exact tests across three periods: Pre-ChatGPT (2021--2022), Surge (2023--2024Q1), and Post-Evasion (2024Q2--2026), supplemented by annual odds ratios in \texttt{Biz\_Mkt}.
+
+\subsection{Complete 1-hop citation network and matched cohort (Phase 2)}\label{subsec:phase2}
+
+An initial pilot inside the 76,949-article random sample confirmed severe $p^2$ subgraph sparsity: fewer than 1\% of references ($21,457$ edges) targeted works inside the sampled corpus, yielding only 130 co-author citations and zero repeated mentor-mentee citations. A dedicated 1-hop ego-network cohort was therefore assembled.
+
+Candidate articles were restricted to 2023--2024 publications with at least 50 abstract words and between 1 and 200 citations. Conditioning on at least one citation is required to observe incoming citation-edge topology (clique vs.\ external share), while capping at 200 excludes extreme mega-benchmark outliers; accordingly, all Phase 2 estimates represent citation dynamics conditional on entering the citation graph rather than unconditional citation probabilities. Within each disciplinary group, a composite \texttt{rhetoric\_density\_index} was constructed as an equal-weighted two-domain sum combining (a) the mean of five standardized surface-rhetoric indicators (\texttt{surface\_rhetoric\_z}: focal AI marker, two-part title, cliché implication, long-word ratio, and inverted \texttt{is}/\texttt{are} rate) and (b) the mean of two standardized structural density proxies (\texttt{structural\_density\_z}: inverted Shannon lexical entropy and references per abstract word). Papers at or above the 85th percentile (the High-Rhetoric cohort, \texttt{is\_high\_rhetoric}) were matched 1:1 with controls at or below the 30th percentile (\texttt{Control}) inside identical cells of \texttt{(group\_name, year\_quarter, primary\_subfield\_id, is\_preprint)}, yielding 500 matched pairs ($N = 1,000$ focal articles: 340 \texttt{CS\_Core}, 340 \texttt{Biz\_Mkt}, and 320 \texttt{Sociology}).
+
+All OpenAlex works citing any of the 1,000 focal articles were retrieved via batched \texttt{filter=cites:} cursor queries, alongside 2015--2026 publication and co-authorship histories of all 1,737 unique focal first and last authors via \texttt{filter=authorships.author.id:} paginated to completion with no page cap (zero of 116 author-history batches reached 3,000 works, confirming no career-history truncation). Open-access status (\texttt{is\_oa}) and venue metadata were retrieved for all 1,000 focal articles. This collection yielded $83,860$ career-history works, $134,308$ co-author nodes, $10,124$ repeated first-last author pairs ($\ge 2$ joint works, an anonymous mentor-mentee proxy), and $13,314$ complete 1-hop incoming citation edges. To prevent combinatorial explosion and hyper-authorship noise, works exceeding 40 authors were excluded when constructing pairwise co-authorship edges. Each incoming edge $(u \to v)$ was assigned sequentially to one of five mutually exclusive social tiers: (1) author self-citation, (2) mentor-mentee citation, (3) non-self co-author clique citation, (4) same-institution or career-alumni citation via ROR overlap, and (5) external non-clique citation. Because tiers 1--4 are collapsed into a single binary \texttt{clique} indicator for all regressions, re-ordering priority among tiers 1--4 leaves all clique vs.\ external estimates in Tables 4 and 5 invariant.
+
+To avoid middle-author zero-imputation dilution in multi-author papers, each focal article's unbiased \texttt{author\_closure\_fl} (mean career repeat-coauthor share) and \texttt{log\_career\_pubs} were computed strictly across its first and last authors whose complete 2015--2026 histories were retrieved (correlating at $r = 0.9317$ with the all-author average), while Tier 1 self-citation and Tier 4 ROR checks evaluated all listed authors on citing and cited works. Abstract semantic similarity between citing and cited works was measured via cosine similarity on L2-normalized 128-dimensional TF-IDF SVD embeddings.
+
+Primary and robustness regressions estimated $\log(1 + \text{clique\_cites})$ and $\log(1 + \text{external\_cites})$ via OLS and raw citation counts via Poisson pseudo-maximum likelihood (PPML) with **matched-pair clustered standard errors (\texttt{pair\_id})**, controlling for \texttt{is\_oa}, \texttt{log(1 + ref\_count)}, \texttt{log(1 + author\_count)}, \texttt{mean\_cos\_sim}, \texttt{log\_career\_pubs}, discipline, publication quarter, and preprint status. To address three key econometric concerns—(1) confounding by legitimate literature reviews or survey articles, (2) mechanical overlap between reference-count controls and the structural-density half of the composite index, and (3) sensitivity to standard-error and fixed-effect specifications—models were estimated on both the full cohort ($N = 1,000$) and the review-excluded subsample ($N = 821$, removing 179 works matching review/survey keywords), supplemented by two **pure surface-rhetoric models** (continuous \texttt{surface\_rhetoric\_z} and binary \texttt{is\_pure\_surface\_high}, excluding reference volume from index construction entirely), HC3 robust SEs, legacy all-author closure, and within-pair fixed effects ($N = 676$, 338 complete non-review pairs).
+
+\section{Results}\label{sec:results}
+
+\subsection{Cross-disciplinary adoption and evasion lags (H1)}\label{subsec:res_h1}
+
+Table~\ref{tab:period_summary} summarizes the three-period descriptive means across all 76,949 valid articles. In \texttt{CS\_Core}, articles containing at least one first-generation focal AI marker jumped from 4.91\% in 2021--2022 to 12.66\% in 2023--2024Q1 (a 2.58-fold rise), then plateaued at 14.21\% after April 2024. Usage of \texttt{delve} in \texttt{CS\_Core} rose nearly tenfold from 0.13\% to 1.26\% before retreating to 0.96\% in the post-evasion period. Social science fields followed a clear delay. In \texttt{Biz\_Mkt}, focal AI markers rose from 3.96\% to 9.91\% during the initial surge and reached 14.20\% only after April 2024, while second-generation markers climbed from 42.86\% to 62.51\%. \texttt{Sociology} moved slowest: focal markers reached 8.86\% in 2023--2024Q1 and 13.14\% in 2024Q2--2026, while \texttt{delve} barely declined (1.14\% to 1.08\%; Fig.~1).
+
+\begin{table}[htbp]
+\caption{Descriptive means across three time periods ($N = 76,949$ works with $>5$ references).}\label{tab:period_summary}
+\centering
+\scriptsize
+\begin{tabular}{llrrrrrrr}
+\toprule
+Group & Period & $n$ & Focal AI (\%) & \texttt{delve} (\%) & Sec. AI (\%) & Colon (\%) & Stat Tmpl (\%) & \texttt{is}/\texttt{are} (/100w) \\
+\midrule
+CS\_Core  & Pre (2021--22)       & 10,102 &  4.91 & 0.13 & 31.62 & 24.82 &  0.41 & 2.04 \\
+CS\_Core  & Surge (2023--24Q1)   &  6,416 & 12.66 & 1.26 & 42.24 & 29.11 &  0.47 & 1.77 \\
+CS\_Core  & Post (2024Q2--26)    & 12,783 & 14.21 & 0.96 & 50.36 & 40.54 &  0.81 & 1.29 \\
+\midrule
+Biz\_Mkt  & Pre (2021--22)       &  7,770 &  3.96 & 0.15 & 42.86 & 40.41 & 16.13 & 1.64 \\
+Biz\_Mkt  & Surge (2023--24Q1)   &  5,126 &  9.91 & 1.25 & 50.12 & 37.32 & 16.37 & 1.54 \\
+Biz\_Mkt  & Post (2024Q2--26)    & 11,434 & 14.20 & 0.77 & 62.51 & 45.81 & 22.79 & 1.09 \\
+\midrule
+Sociology & Pre (2021--22)       &  7,674 &  5.16 & 0.30 & 29.98 & 53.49 &  2.79 & 1.42 \\
+Sociology & Surge (2023--24Q1)   &  4,919 &  8.86 & 1.14 & 33.28 & 52.98 &  3.78 & 1.38 \\
+Sociology & Post (2024Q2--26)    & 10,725 & 13.14 & 1.08 & 44.07 & 60.41 &  4.50 & 1.08 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The syntactic control measure shows that declining \texttt{delve} counts reflect concealment rather than abandonment of LLM tools. Across all three groups, simple copula density (\texttt{is}/\texttt{are} per 100 words) fell steadily through 2024Q2--2026: from 2.04 to 1.29 ($-36.8\%$) in \texttt{CS\_Core}, from 1.64 to 1.09 ($-33.5\%$) in \texttt{Biz\_Mkt}, and from 1.42 to 1.08 ($-23.9\%$) in \texttt{Sociology}. Two-part colon titles expanded in every discipline, rising by 15.72 percentage points in \texttt{CS\_Core} (24.82\% to 40.54\%). Stratifying monthly trajectories into preprints and peer-reviewed journals (Fig.~5) confirms that preprint repositories registered both the 2023 surge and the spring 2024 reversal ahead of peer-reviewed venues.
+
+Table~\ref{tab:its_results} reports the exogenous segmented ITS step and slope estimates with Newey-West HAC standard errors. After $T_1$ (2022-12), focal AI marker slopes rose significantly in all three groups, with \texttt{CS\_Core} ($+1.0499$ pp/mo) and \texttt{Biz\_Mkt} ($+1.0144$ pp/mo) nearly double \texttt{Sociology} ($+0.5868$ pp/mo; two-sample HAC Wald $Z = 3.17$, $p = 0.0015$ for CS vs.\ Sociology). After $T_2$ (2024-04), \texttt{CS\_Core} exhibited the steepest downward slope reversal ($-1.6917$ pp/mo, $p < 10^{-11}$), followed by \texttt{Biz\_Mkt} ($-1.3633$ pp/mo, $p < 10^{-11}$) and a flatter reversal in \texttt{Sociology} ($-0.8591$ pp/mo, $p < 10^{-11}$; CS vs.\ Sociology Wald $Z = -5.60$, $p < 10^{-7}$). Excluding partial December 2026 ($T = 71$ months) leaves every post-$T_2$ slope reversal virtually unchanged ($-1.6858$, $-1.3562$, and $-0.8545$ pp/mo). Restricting the segmented ITS strictly to peer-reviewed journal articles (excluding preprints, $T = 72$) preserves the exact cross-disciplinary ordering for both post-$T_1$ adoption ($+1.04$, $+1.01$, and $+0.58$ pp/mo) and post-$T_2$ reversal ($-1.61$, $-1.35$, and $-0.84$ pp/mo; all $p < 0.0001$). Copula density dropped sharply after $T_1$ in \texttt{CS\_Core} ($-0.0235$) and \texttt{Biz\_Mkt} ($-0.0257$), whereas in \texttt{Sociology} the downward slope persisted past $T_2$ without a positive rebound ($-0.0048$, $p = 0.1088$). Quarterly dynamic event-study estimates relative to 2022Q4 (Fig.~2) confirm flat pre-trends prior to December 2022 and reproduce the cross-disciplinary divergence after April 2024.
+
+\begin{table}[htbp]
+\caption{Per-group interrupted time series (ITS) step and slope changes at $T_1$ (2022-12) and $T_2$ (2024-04), Newey-West HAC standard errors (\texttt{stratum=all}).}\label{tab:its_results}
+\centering
+\scriptsize
+\begin{tabular}{llrrrrrr}
+\toprule
+Outcome & Group & $\beta_2$ ($T_1$ step) & $\beta_3$ ($T_1$ slope) & SE$_{\text{HAC}}$ & $\beta_4$ ($T_2$ step) & $\beta_5$ ($T_2$ slope) & SE$_{\text{HAC}}$ \\
+\midrule
+Focal AI (pp/mo)   & CS\_Core   & $-1.927$ & $+1.050^{***}$ & 0.118 & $+1.153$ & $-1.692^{***}$ & 0.118 \\
+Focal AI (pp/mo)   & Biz\_Mkt   & $-2.431$ & $+1.014^{***}$ & 0.090 & $+1.356$ & $-1.363^{***}$ & 0.109 \\
+Focal AI (pp/mo)   & Sociology  & $-1.541$ & $+0.587^{***}$ & 0.086 & $+3.323$ & $-0.859^{***}$ & 0.090 \\
+\midrule
+\texttt{delve} (pp/mo)     & CS\_Core   & $-0.768$ & $+0.252^{***}$ & 0.040 & $-1.216$ & $-0.325^{***}$ & 0.040 \\
+\texttt{delve} (pp/mo)     & Biz\_Mkt   & $-0.404$ & $+0.190^{***}$ & 0.024 & $-0.874$ & $-0.263^{***}$ & 0.026 \\
+\texttt{delve} (pp/mo)     & Sociology  & $-0.457$ & $+0.114^{**}$  & 0.043 & $+0.011$ & $-0.209^{***}$ & 0.044 \\
+\midrule
+\texttt{is}/\texttt{are} (/100w/mo) & CS\_Core  & $-0.039$ & $-0.024^{***}$ & 0.003 & $-0.074$ & $+0.012^{***}$ & 0.003 \\
+\texttt{is}/\texttt{are} (/100w/mo) & Biz\_Mkt  & $+0.066$ & $-0.026^{***}$ & 0.002 & $-0.063$ & $+0.011^{***}$ & 0.002 \\
+\texttt{is}/\texttt{are} (/100w/mo) & Sociology & $+0.022$ & $-0.006^{*}$   & 0.003 & $-0.067$ & $-0.005$       & 0.003 \\
+\bottomrule
+\multicolumn{8}{l}{\footnotesize $^{*}p<0.05$, $^{**}p<0.01$, $^{***}p<0.001$. Excluding partial December 2026 ($T=71$ months) leaves all post-$T_2$ reversals unchanged.}
+\end{tabular}
+\end{table}
+
+\subsection{Statistical templates, boilerplate conclusions, and bibliography length (H2--H3)}\label{subsec:res_h2}
+
+In \texttt{Biz\_Mkt}, abstracts naming standardized quantitative pipelines (PLS-SEM, SmartPLS, mediation, or moderation) remained flat during 2023--2024Q1 (16.13\% to 16.37\%) and then climbed to 22.79\% in 2024Q2--2026. Joint occurrence of a statistical template and a boilerplate conclusion phrase rose from 3.02\% to 4.41\% in \texttt{Biz\_Mkt} and from 0.34\% to 0.62\% in \texttt{Sociology} (Fig.~3a). Table~\ref{tab:h2_or} reports period-specific Haldane-Anscombe corrected odds ratios. In \texttt{Biz\_Mkt}, both focal AI markers (OR $= 1.76$--$2.26$, all $p \le 0.003$) and two-part colon titles (peaking at OR $= 3.62$, 95\% CI $[2.58, 5.07]$ in 2023--2024Q1) strongly predicted joint template-plus-cliché abstracts (Fig.~3b). In \texttt{Sociology}, focal AI markers showed no association before ChatGPT (OR $= 1.08$, $p = 1.000$), jumped to OR $= 4.09$ (95\% CI $[1.64, 10.19]$, $p = 0.010$) in 2023--2024Q1, and remained elevated at OR $= 2.17$ ($p = 0.015$) in 2024Q2--2026.
+
+In the Phase 1 post-evasion sample (2024Q2--2026), bibliography length scaled monotonically with the composite \texttt{ai\_style\_template\_score} (Fig.~4). Articles scoring three or more markers carried substantially longer reference lists than zero-marker articles in all three disciplines: 48.79 vs.\ 23.54 references (median 42.0 vs.\ 15.0) in \texttt{Biz\_Mkt}, 44.59 vs.\ 31.33 (median 37.0 vs.\ 26.0) in \texttt{CS\_Core}, and 45.06 vs.\ 31.36 (median 39.0 vs.\ 23.0) in \texttt{Sociology}.
+
+\begin{table}[htbp]
+\caption{Co-occurrence odds ratios (Haldane-Anscombe corrected) predicting joint statistical template and boilerplate conclusion abstracts (\texttt{has\_stat\_and\_cliche}).}\label{tab:h2_or}
+\centering
+\scriptsize
+\begin{tabular}{lllrrrr}
+\toprule
+Group & Period & Exposure & Odds Ratio & 95\% CI Low & 95\% CI High & $p$-value \\
+\midrule
+Biz\_Mkt  & Pre (2021--22)     & Focal AI marker & 2.255 & 1.398 & 3.636 & 0.003 \\
+Biz\_Mkt  & Surge (2023--24Q1) & Focal AI marker & 2.056 & 1.356 & 3.118 & 0.002 \\
+Biz\_Mkt  & Post (2024Q2--26)  & Focal AI marker & 1.763 & 1.419 & 2.191 & $<0.001$ \\
+Biz\_Mkt  & Pre (2021--22)     & Colon title     & 2.032 & 1.564 & 2.641 & $<0.001$ \\
+Biz\_Mkt  & Surge (2023--24Q1) & Colon title     & 3.618 & 2.581 & 5.071 & $<0.001$ \\
+Biz\_Mkt  & Post (2024Q2--26)  & Colon title     & 2.143 & 1.780 & 2.578 & $<0.001$ \\
+\midrule
+Sociology & Pre (2021--22)     & Focal AI marker & 1.079 & 0.207 & 5.617 & 1.000 \\
+Sociology & Surge (2023--24Q1) & Focal AI marker & 4.088 & 1.641 & 10.187 & 0.010 \\
+Sociology & Post (2024Q2--26)  & Focal AI marker & 2.173 & 1.243 & 3.798 & 0.015 \\
+Sociology & Pre (2021--22)     & Colon title     & 2.267 & 0.975 & 5.268 & 0.050 \\
+Sociology & Surge (2023--24Q1) & Colon title     & 1.517 & 0.649 & 3.544 & 0.394 \\
+Sociology & Post (2024Q2--26)  & Colon title     & 2.014 & 1.154 & 3.515 & 0.011 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Complete 1-hop citation network and robustness checks (Phase 2)}\label{subsec:res_phase2}
+
+Across the 1,000 matched focal articles from 2023--2024, $13,314$ complete 1-hop incoming citation edges were classified: $1,080$ self-citations (8.1\%), $83$ mentor-mentee citations (0.6\%), $343$ non-self co-author clique citations (2.6\%), $775$ same-institution or alumni citations (5.8\%), and $11,033$ external non-clique citations (82.9\%).
+
+Table~\ref{tab:phase2_matched} compares incoming citation distributions (means, medians, and IQRs) between the High-Rhetoric cohort and matched controls. Conditional on receiving at least one citation, High-Rhetoric articles received substantially more total citations in every discipline: mean 18.49 vs.\ 7.79 (median 10.0 vs.\ 4.0) in \texttt{Biz\_Mkt}, 19.27 vs.\ 13.57 (median 9.0 vs.\ 6.0) in \texttt{CS\_Core}, and 14.01 vs.\ 6.39 (median 8.0 vs.\ 3.0) in \texttt{Sociology}. Across all 500 matched pairs, High-Rhetoric articles accumulated roughly double the external non-clique citations (mean 14.64 vs.\ 7.43; median 7.0 [IQR 14.0] vs.\ 3.0 [IQR 7.0]; Mann-Whitney $p = 3.92 \times 10^{-17}$; paired Wilcoxon signed-rank $p = 1.03 \times 10^{-15}$) alongside higher clique counts (mean 2.68 vs.\ 1.88; median 1.0 vs.\ 0.0; paired Wilcoxon $p = 3.33 \times 10^{-6}$). External non-clique citers accounted for 90\% of the mean total citation surplus (7.21 of 8.01 additional citations), while overall clique share differed by only 0.6 percentage points (18.3\% vs.\ 17.7\%, paired Wilcoxon $p = 0.6284$; Fig.~6a).
+
+\begin{table}[htbp]
+\caption{Matched-pair comparison of complete 1-hop incoming citations ($N = 1,000$ focal articles, $13,314$ edges).}\label{tab:phase2_matched}
+\centering
+\scriptsize
+\begin{tabular}{llrrrrrrr}
+\toprule
+Group & Cohort & Total Mean (Med) & Clique Mean (Med) & Ext. Mean (Med) & Clique Share & Closure (FL) & OA Share \\
+\midrule
+CS\_Core  & Control        & 13.57 (6.0)  & 3.22 (1.0) & 10.35 (5.0) & 0.220 & 0.286 & 0.882 \\
+CS\_Core  & High-Rhetoric  & 19.27 (9.0)  & 3.59 (1.0) & 15.68 (7.0) & 0.206 & 0.307 & 0.941 \\
+\midrule
+Biz\_Mkt  & Control        &  7.79 (4.0)  & 0.64 (0.0) &  7.16 (3.0) & 0.100 & 0.168 & 0.941 \\
+Biz\_Mkt  & High-Rhetoric  & 18.49 (10.0) & 1.92 (1.0) & 16.56 (9.0) & 0.135 & 0.294 & 0.700 \\
+\midrule
+Sociology & Control        &  6.39 (3.0)  & 1.78 (0.0) &  4.61 (2.5) & 0.213 & 0.259 & 0.938 \\
+Sociology & High-Rhetoric  & 14.01 (8.0)  & 2.53 (1.0) & 11.48 (6.5) & 0.209 & 0.301 & 0.744 \\
+\midrule
+All       & Control        &  9.31 (4.0)  & 1.88 (0.0) &  7.43 (3.0) & 0.177 & 0.237 & 0.920 \\
+All       & High-Rhetoric  & 17.32 (9.0)  & 2.68 (1.0) & 14.64 (7.0) & 0.183 & 0.301 & 0.796 \\
+\bottomrule
+\multicolumn{8}{l}{\footnotesize \textit{Note:} Component means may differ from total mean by 0.01 due to rounding.}
+\end{tabular}
+\end{table}
+
+Table~\ref{tab:phase2_reg} reports the audited pair-clustered regressions controlling simultaneously for open-access status (\texttt{is\_oa}), bibliography length (\texttt{log\_ref\_count}), team size (\texttt{log\_author\_count}), abstract cosine similarity, unbiased first/last-author career publications, discipline, publication quarter, and preprint status. Two distinct mechanisms separate cleanly. First, because the composite \texttt{rhetoric\_density\_index} incorporates reference density per abstract word, introducing \texttt{log\_ref\_count} absorbs the bibliography-expansion channel: \texttt{log\_ref\_count} strongly predicts both clique ($\beta = +0.5333$ to $+0.6197$, $p < 10^{-5}$) and external citations ($\beta = +0.5146$ to $+0.5400$, $p < 10^{-7}$ under PPML), attenuating the composite \texttt{is\_high\_rhetoric} dummy to statistical non-significance in both the full sample (PPML external $\beta = +0.0439$, $p = 0.8329$) and the review-excluded sample ($N = 821$, PPML external $\beta = +0.3033$, $p = 0.1647$).
+
+Second, when reference volume is stripped from cohort construction to isolate **pure surface AI rhetoric** among non-review articles ($N = 821$), a large, asymmetric external citation advantage persists even conditional on \texttt{log\_ref\_count}, \texttt{is\_oa}, and \texttt{log\_author\_count}. Under PPML with pair-clustered standard errors, continuous \texttt{surface\_rhetoric\_z} predicts external non-clique citations ($\beta = +0.3125$, $p = 0.0130$, corresponding to $+36.7\%$ per unit, or $+23.5\%$ per empirical SD [$\text{SD} = 0.6759$], at zero closure) while showing no significant effect on clique citations ($\beta = +0.3184$, $p = 0.3596$). Likewise, the binary pure surface-rhetoric indicator (\texttt{is\_pure\_surface\_high}, zero reference-volume input) predicts a $+52.7\%$ external citation premium ($\beta = +0.4234$, $p = 0.0367$) while exerting virtually zero effect on clique citations ($\beta = -0.0058$, $p = 0.9879$). Jointly replacing binary \texttt{is\_oa} with six-category open-access status fixed effects (diamond, gold, hybrid, green, bronze, closed) and adding a generative-AI topic control preserves this external premium ($+20.9\%$ per empirical SD, $p = 0.0235$; $+53.8\%$ binary, $p = 0.0312$). Across all nine audited specifications—including HC3 robust SEs ($p = 0.3334$), legacy all-author closure ($p = 0.1538$), and within-pair fixed effects on 338 complete non-review pairs ($N = 676$, $p = 0.6479$)—the interaction between rhetoric and author network closure remains statistically non-significant.
+
+\begin{table}[htbp]
+\caption{Audited OLS and PPML regressions (matched-pair clustered SEs, unbiased first/last-author closure) predicting clique vs.\ external incoming citations.}\label{tab:phase2_reg}
+\centering
+\scriptsize
+\begin{tabular}{llrrrr}
+\toprule
+Specification & Term & Clique Coef. & Clique $p$ & External Coef. & External $p$ \\
+\midrule
+1. OLS $\log(1+y)$, Full ($N=1,000$) & \texttt{is\_high\_rhetoric} & $-0.0809$ & 0.2723 & $+0.0668$ & 0.5673 \\
+ & \texttt{author\_closure\_fl} & $-0.1018$ & 0.4446 & $-0.1675$ & 0.4472 \\
+ & \texttt{is\_high\_rhetoric} $\times$ \texttt{closure\_fl} & $+0.1242$ & 0.5422 & $+0.1623$ & 0.6025 \\
+ & \texttt{log\_ref\_count} & $+0.2647$ & $<0.0001$ & $+0.4335$ & $<0.0001$ \\
+\midrule
+2. OLS $\log(1+y)$, No-Review ($N=821$) & \texttt{is\_high\_rhetoric} & $-0.1050$ & 0.1813 & $+0.1691$ & 0.1747 \\
+ & \texttt{author\_closure\_fl} & $-0.1407$ & 0.3147 & $-0.2011$ & 0.3868 \\
+ & \texttt{is\_high\_rhetoric} $\times$ \texttt{closure\_fl} & $+0.1502$ & 0.5163 & $-0.2285$ & 0.4826 \\
+ & \texttt{log\_ref\_count} & $+0.2867$ & $<0.0001$ & $+0.3973$ & $<0.0001$ \\
+\midrule
+3. PPML Counts, Full ($N=1,000$) & \texttt{is\_high\_rhetoric} & $-0.1019$ & 0.7830 & $+0.0439$ & 0.8329 \\
+ & \texttt{author\_closure\_fl} & $-0.0422$ & 0.9293 & $-0.1223$ & 0.7504 \\
+ & \texttt{is\_high\_rhetoric} $\times$ \texttt{closure\_fl} & $-0.1145$ & 0.8770 & $+0.2809$ & 0.6098 \\
+ & \texttt{is\_oa} & $-0.2610$ & 0.2019 & $+0.0866$ & 0.4734 \\
+ & \texttt{log\_ref\_count} & $+0.5333$ & $<0.0001$ & $+0.5400$ & $<0.0001$ \\
+\midrule
+4. PPML Counts, No-Review ($N=821$) & \texttt{is\_high\_rhetoric} & $-0.0941$ & 0.8089 & $+0.3033$ & 0.1647 \\
+ & \texttt{author\_closure\_fl} & $-0.2864$ & 0.5999 & $-0.1924$ & 0.6579 \\
+ & \texttt{is\_high\_rhetoric} $\times$ \texttt{closure\_fl} & $-0.0714$ & 0.9276 & $-0.5550$ & 0.3403 \\
+ & \texttt{is\_oa} & $-0.3898$ & 0.0810 & $+0.0663$ & 0.6331 \\
+ & \texttt{log\_ref\_count} & $+0.6197$ & $<0.0001$ & $+0.5146$ & $<0.0001$ \\
+\midrule
+5. PPML Continuous Surface (Z), No-Rev ($N=821$) & \texttt{surface\_rhetoric\_z} & $+0.3184$ & 0.3596 & $+0.3125$ & 0.0130 \\
+ & \texttt{surface\_rhetoric\_z} $\times$ \texttt{closure\_fl} & $-0.5277$ & 0.4509 & $-0.2563$ & 0.4977 \\
+ & \texttt{log\_ref\_count} & $+0.5045$ & $<0.0001$ & $+0.4933$ & $<0.0001$ \\
+\midrule
+6. PPML Binary Pure Surface, No-Rev ($N=821$) & \texttt{is\_pure\_surface\_high} & $-0.0058$ & 0.9879 & $+0.4234$ & 0.0367 \\
+ & \texttt{is\_pure\_surface\_high} $\times$ \texttt{closure\_fl} & $-0.2659$ & 0.7512 & $-0.6244$ & 0.2869 \\
+ & \texttt{log\_ref\_count} & $+0.5926$ & $<0.0001$ & $+0.5030$ & $<0.0001$ \\
+\bottomrule
+\multicolumn{6}{l}{\footnotesize \textit{Note:} All specifications include \texttt{is\_oa}, \texttt{log\_author\_count}, \texttt{mean\_cos\_sim}, \texttt{log\_career\_pubs} (first/last authors), discipline, publication-quarter, and preprint-status controls. Two-sided $p$-values use standard errors clustered by matched pair (\texttt{pair\_id}).}
+\end{tabular}
+\end{table}
+
+Temporal citation kinetics across the 13,095 edges with valid non-negative publication lags (excluding 219 edges with missing publication months or negative lags caused by preprint-first citation indexing) replicate the decay pattern reported by \citet{heneberg2016excessive} in both cohorts (Fig.~6b). Clique citation share peaked within 0--12 months of publication and declined thereafter: from 26.22\% ($n = 980$) to 20.08\% at 13--24 months ($n = 1,922$) and 17.01\% beyond 24 months ($n = 1,693$) among controls, and from 21.91\% ($n = 1,862$) to 14.32\% ($n = 3,527$) and 12.44\% ($n = 3,111$) among High-Rhetoric articles. High-Rhetoric articles posted consistently lower mean abstract cosine similarity with their citing papers (0.413--0.429 vs.\ 0.451--0.459 for controls) across every lag window.
+
+\section{Discussion}\label{sec:discussion}
+
+In Phase 1, the three-field comparison supports H1 by showing that lexical adoption and concealment do not unfold uniformly across academia. Computer Science (30.21\% raw preprints) responded rapidly to both ChatGPT's release and the spring 2024 backlash against salient markers. Business and Marketing and Sociology, where traditional peer-review cycles dominate (4.94\% and 8.31\% preprints), exhibited delayed peaks and flatter post-2024 reversals. Because \texttt{is}/\texttt{are} copula density fell sharply in all three fields even after \texttt{delve} declined, monitoring tools built on static word blacklists systematically undercount LLM assistance in both computational and social science journals \citep{geng2025coevolution}. Supporting H2, the rise of standardized PLS-SEM and mediation pipelines paired with boilerplate conclusion phrases in Business and Marketing suggests that language models reinforce existing methodological templates, echoing experimental evidence that generative AI raises individual polish while reducing collective diversity \citep{doshi2024generative}.
+
+The complete 1-hop citation network analysis supports H3 and overturns a plausible intuition about low-effort AI publishing. Because citation cartels and donor-recipient stacking are well-documented tactics for inflating short-term impact metrics \citep{heneberg2016excessive,kojaku2021detecting,besancon2024sneaked}, one might expect formulaic manuscripts to accumulate early citations primarily inside tight mentor-mentee, co-author, or institutional circles. The matched cohort data show the opposite pattern. Conditional on receiving at least one citation, High-Rhetoric articles published in 2023--2024 attracted roughly twice as many external citations as subfield- and quarter-matched controls across all three disciplines (Table~\ref{tab:phase2_matched}), yet 82.9\% of all incoming edges and 90\% of the mean citation surplus (7.21 of 8.01 additional citations) originated outside the authors' career co-authorship and institutional networks, with no paired difference in clique share (Wilcoxon $p = 0.6284$). Across all post-publication lag windows (0--12, 13--24, and 25+ months), High-Rhetoric papers posted a lower share of clique citations than controls (21.91\% to 12.44\% vs.\ 26.22\% to 17.01\%).
+
+Decomposing the regression evidence reveals two complementary channels through which stylistically standardized manuscripts capture external citations. First, bibliography length (\texttt{log\_ref\_count}) is a powerful general predictor of incoming citations (PPML $\beta = +0.493$ to $+0.540$, $p < 10^{-8}$), which explains why adding \texttt{log\_ref\_count} attenuates the composite \texttt{is\_high\_rhetoric} dummy (whose structural-density half includes references per abstract word). In the Phase 1 post-evasion sample (2024Q2--2026), works scoring three or more markers carried substantially longer bibliographies than zero-marker works across Business and Marketing (48.79 vs.\ 23.54 references), Computer Science (44.59 vs.\ 31.33), and Sociology (45.06 vs.\ 31.36). Longer bibliographies trigger reciprocal alerting via citation-notification platforms and widen topical indexing.
+
+Second, even after removing review and survey articles ($N = 821$), stripping reference volume completely from the rhetoric index, and controlling for \texttt{log\_ref\_count}, \texttt{is\_oa}, and \texttt{log\_author\_count}, **pure surface AI rhetoric** (\texttt{surface\_rhetoric\_z} and \texttt{is\_pure\_surface\_high}) still yields a $+23.5\%$ per empirical SD ($+36.7\%$ per unit, $p = 0.0130$) to $+52.7\%$ binary ($p = 0.0367$) external citation premium---remaining $+20.9\%$ per empirical SD ($p = 0.0235$) and $+53.8\%$ binary ($p = 0.0312$) after jointly controlling for six-category open-access status and generative-AI topic--- while having no statistically significant effect on clique citations ($p = 0.3596$ and $p = 0.9879$). Coupled with systematically lower abstract cosine similarity between High-Rhetoric papers and their citers (0.413--0.429 vs.\ 0.451--0.459 across all lag windows), these findings point to broad, low-specificity background citing: polished two-part colon titles \citep{cokyasar2026engineering,sebo2026titles} and keyword-dense abstracts are easily harvested into introductory literature clusters by distant authors without deep methodological engagement \citep{kusumegi2025scientific,lin2025stop}. Short-horizon citation indicators evaluated within two to three years of publication therefore risk mistaking algorithmic and rhetorical visibility for substantive scientific contribution.
+
+Several limitations remain. First, Phase 2 conditions on $1 \le \text{cited\_by\_count} \le 200$ to observe incoming edge topology; future work should model the uncited margin separately via hurdle or zero-inflated frameworks and add journal fixed effects. Second, OpenAlex author and ROR disambiguation is imperfect for common names in early-career cohorts, which may attenuate mentor-mentee and alumni counts downward. Third, semantic similarity was computed from abstracts using TF-IDF SVD rather than full-text neural embeddings; full-text citation-context analysis will be needed to separate substantive methodological citations from perfunctory background citations.
+
+These patterns carry a clear implication for editorial screening. Word blacklists and voluntary disclosure checkboxes (which capture under 4\% of actual usage \citep{cokyasar2026engineering}) cannot filter out low-substance submissions. Editorial review should instead focus on verifiable substance: data and code availability, explicit justification of statistical model choices beyond turnkey templates, and automated reference verification at submission \citep{topaz2026fabricated}.
+
+\section{Conclusion}\label{sec:conclusion}
+
+Analyzing 76,949 works across Computer Science, Business and Marketing, and Sociology (2021--2026) alongside a complete 1-hop incoming citation network of 13,314 edges and untruncated 2015--2026 career co-authorship histories, this study shows that LLM writing norms diffused into the social sciences with measurable publication lags and persisted beneath surface-level word avoidance. Contrary to the expectation that formulaic AI manuscripts depend on closed citation rings, High-Rhetoric papers achieved roughly double the external citations of matched controls with no positive network-closure interaction across nine pair-clustered OLS, PPML, and within-pair fixed-effect specifications. Even after excluding 179 review articles ($N = 821$) and controlling for reference count, team size, six-category open-access status, and generative-AI topic, pure surface rhetoric retained a $+20.9\%$ per-SD ($p = 0.0235$) to $+53.8\%$ binary ($p = 0.0312$) external citation premium with zero effect on clique citations ($p = 0.9879$). Short-term citation counts therefore appear vulnerable to stylistic discoverability even without coordinated citation cartels.
+
+\backmatter
+
+\section*{Declarations}
+
+\begin{itemize}
+  \item \textbf{Funding}: No funding was received for conducting this study.
+  \item \textbf{Competing interests}: The author declares no competing financial or non-financial interests.
+  \item \textbf{Author contributions}: Koichi Yamane conceived the study, designed the methodology, conducted all data collection, statistical analyses, and primary-source reference verification, and wrote and revised the manuscript.
+  \item \textbf{Ethics approval}: Not applicable. All analyses use publicly available CC0 bibliographic metadata from OpenAlex, and author/institution identifiers are processed solely for anonymous network-topology statistics.
+  \item \textbf{Data availability}: All raw bibliographic records are publicly accessible via the OpenAlex API (\url{https://openalex.org/}) under a CC0 license. Exact query parameters, subfield identifiers, processed summary tables, and instructions for the frozen December 16, 2026 OpenAlex snapshot Parquet files (CC0) required for exact numerical reproduction are archived in the replication repository.
+  \item \textbf{Code availability}: Full Python replication code, YAML lexicon configurations, and unit tests are available under an MIT license at \url{https://github.com/netch-git/ai-rhetoric-vs-substance}.
+  \item \textbf{Use of AI tools}: In accordance with Springer Nature editorial policies, the author states that research design, statistical verification, and primary-source verification of all cited references were performed by the author; large language model tools (Google Gemini) were used for Python pipeline scaffolding and English language editing. The author takes full responsibility for all content, analyses, and conclusions.
+\end{itemize}
+
+\section*{Figure Captions}
+
+\begin{itemize}
+  \item \textbf{Fig.~1}: Monthly trajectories (3-month centered rolling means overlaid on raw monthly rates, 2021--2026) of first-generation focal AI markers, ``delve'', second-generation style markers, and simple copula density (\texttt{is}/\texttt{are} per 100 words) across \texttt{CS\_Core}, \texttt{Biz\_Mkt}, and \texttt{Sociology}. Dashed and dotted vertical lines mark $T_1$ (2022-12) and $T_2$ (2024-04).
+  \item \textbf{Fig.~2}: Quarterly dynamic event-study estimates (relative to 2022Q4, with 95\% HC3 confidence intervals) for first-generation focal AI markers, ``delve'', and \texttt{is}/\texttt{are} copula density across all three disciplinary groups.
+  \item \textbf{Fig.~3}: Statistical template diffusion and co-occurrence in the social sciences. (a) Monthly share (3-month rolling mean) of abstracts mentioning standardized quantitative pipelines and joint template-plus-boilerplate statements in \texttt{Biz\_Mkt} and \texttt{Sociology}. (b) Annual co-occurrence odds ratios (95\% confidence intervals) predicting joint template-plus-boilerplate abstracts in \texttt{Biz\_Mkt}.
+  \item \textbf{Fig.~4}: Post-Evasion (2024Q2--2026) mean reference count, in-corpus self-citation rate, and same-institution citation rate stratified by composite marker tier (\texttt{0}, \texttt{1}, \texttt{2}, \texttt{3+}) across all three fields.
+  \item \textbf{Fig.~5}: Publication-lag stratification comparing monthly trajectories (3-month rolling means) of first-generation focal AI markers and ``delve'' between preprints (solid lines) and peer-reviewed journal articles (dashed lines).
+  \item \textbf{Fig.~6}: Phase 2 complete 1-hop incoming citation network ($N = 1,000$ matched focal articles, $13,314$ edges). (a) Mean incoming citations per article decomposed into external non-clique and clique citations for Control vs.\ High-Rhetoric cohorts across all three fields. (b) Temporal decay of clique citation share across non-negative post-publication lag windows (0–12m, 13–24m, 25m+; n = 13,095 post-publication edges, excluding 219 pre-publication preprint citations).
+\end{itemize}
+
+\bibliography{references}
+
+\end{document}
