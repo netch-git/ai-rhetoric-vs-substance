@@ -1,6 +1,6 @@
 # Cover Letter — *Scientometrics* (Springer Nature)
 
-**Date:** December 17, 2026  
+**Date:** December 19, 2026  
 **To:** Editor-in-Chief, *Scientometrics*  
 **From:** Koichi Yamane, Independent Researcher, Japan (ky.netch@gmail.com)  
 **Subject:** Manuscript Submission — *Generative AI Writing Style and Citation Dynamics Across Computer Science and the Social Sciences*
@@ -17,9 +17,9 @@ The results show clear cross-disciplinary diffusion and evasion lags alongside p
 
 **Required Editorial Declarations:**
 - **Originality & Exclusivity:** This manuscript is original, has not been published previously, and is not under consideration by any other journal.
-- **Preprint Disclosure:** A preprint version of this manuscript has been submitted to OSF Preprints in accordance with Springer Nature's preprint policy (preprint DOI to be linked upon assignment).
+- **Preprint Disclosure:** A preprint version of this manuscript was submitted to MetaArXiv (OSF Preprints) on December 17, 2026, and is currently pending pre-moderation; a permanent DOI will be assigned upon moderator approval.
 - **Publication Model:** I request publication under the **Subscription (traditional publishing / $0 APC)** model.
-- **Open Science & Reproducibility:** All data derive from OpenAlex (CC0), and complete Python replication scripts, YAML lexicon configurations, audited output tables, CC0 Parquet snapshots (`v1.1.0`), and unit tests are openly archived at https://github.com/netch-git/ai-rhetoric-vs-substance.
+- **Open Science & Reproducibility:** All data derive from OpenAlex (CC0), and complete Python replication scripts, YAML lexicon configurations, audited output tables, unit tests, and date-fixed re-fetching via `src/01_fetch_openalex.py` (raw intermediate Parquet files are excluded from the repository) are openly archived at https://github.com/netch-git/ai-rhetoric-vs-substance (current release: `v0.9.0-pre-audit`, tag `v0.9.0`; formal `v1.0.0` release to follow preprint DOI assignment).
 - **AI Use Transparency:** Research design, statistical verification, and primary-source reference verification were conducted by the author; LLM tools (Google Gemini) were used for Python pipeline scaffolding and English language editing, as disclosed in the Declarations section.
 
 Thank you for your time and consideration. I look forward to your editorial response.
